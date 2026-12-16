@@ -63,6 +63,7 @@ scorerDefaults:
 - **Shared defaults:** `workerDefaults` cascade down to [`workers`](./workers.md) and [`automations`](./automations.md), while `scorerDefaults` cascade independently to [`scorers`](./scorers.md).
 - **Credentials & governance:** References managed secrets by name only (values are never stored in files), attaches MCP servers and federated cloud roles, and sets outbound network policies.
 - **Hooks:** Declares ordered hook sources for workers. The example requires a runtime that supports the `cursor` hook format. See [hook inheritance and enforcement](../SPEC.md#hook-sources-and-enforcement).
+- **Extensions:** Declares vendor and partner [extensions](./extensions.md) and whether the factory requires them.
 
 ## Further reading
 
