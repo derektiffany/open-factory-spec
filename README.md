@@ -25,9 +25,10 @@ my-factory/
 ├── webhooks/<name>.yaml                        # Third-party webhook sources that can be tied to automations
 ├── skills/                                     # Agent Skills (SKILL.md) shared across all workers
 ├── scorers/<slug>/scorer.md                    # LLM-as-a-judge evaluators for runs, stages, or tasks
-└── benchmarks/<suite-slug>/                    # Benchmarks to replay past factory runs to compare different factory configurations
-    ├── suite.yaml                              # model/harness comparison matrix
-    └── tasks/<task-slug>.yaml                  # reproducible tasks pinned to exact Git commit SHAs
+├── benchmarks/<suite-slug>/                    # Benchmarks to replay past factory runs to compare different factory configurations
+│   ├── suite.yaml                              # model/harness comparison matrix
+│   └── tasks/<task-slug>.yaml                  # reproducible tasks pinned to exact Git commit SHAs
+└── extensions/<name>/                          # Optional files for vendor and partner extensions declared in factory.yaml
 ```
 
 Together, these files encode how an engineering organization builds software:
@@ -154,6 +155,7 @@ Because a factory's agents, workflows, and skills live in version control, teams
 - **[Webhooks](./docs/webhooks.md):** Authenticated third-party webhook sources that connect external alerts and systems to automations.
 - **[Scorers](./docs/scorers.md):** Evaluators that grade the quality and efficiency of completed agent runs against your team's criteria.
 - **[Benchmarks](./docs/benchmarks.md):** Suites of repeatable tasks from your repositories used to compare models, harnesses, and factory configurations.
+- **[Extensions](./docs/extensions.md):** Vendor and partner configuration added through `x-<name>` fields and an optional `extensions/<name>/` folder.
 
 ## Where can I use the Open Factory Spec?
 

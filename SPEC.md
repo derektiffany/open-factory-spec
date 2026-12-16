@@ -9,7 +9,7 @@ Field-level types and single-file constraints are defined by the accompanying JS
 ## 1. Versioning & Extensibility
 
 - Public revisions use [Semantic Versioning](https://semver.org/) starting with `0.2.0`. Every Factory tree that uses this revision MUST declare `schemaVersion: "0.2.0"` in `factory.yaml`. Tools MUST select the schema for the declared version. The historical [v0.1 specification and schemas](https://github.com/warpdotdev/open-factory-spec/tree/a2e08ab586c0c962b19a74cec89781c8bd6f88fa) use `"0.1"` and do not accept `hooks`.
-- **Strict core, open extensions:** Core schema objects reject unknown keys (`additionalProperties: false`) except extension fields prefixed with `x-` (`patternProperties: { "^x-": {} }`). Runtimes and tools SHOULD place platform-specific configuration under a namespaced extension key (for example, `x-warp: { ... }`) rather than adding unprefixed top-level keys.
+- **Strict core, open extensions:** Core schema objects reject unknown keys (`additionalProperties: false`) except extension fields prefixed with `x-` (`patternProperties: { "^x-": {} }`). Runtimes and tools SHOULD place platform-specific configuration under a namespaced extension key (for example, `x-warp: { ... }`) rather than adding unprefixed top-level keys. A Factory can declare the extensions it uses, and mark any it depends on as required, as described in [§5.9](#59-extensions-factoryyaml--extensions-and-extensionsname).
 
 ---
 
@@ -29,6 +29,7 @@ webhooks/<name>.yaml                            # optional; custom inbound webho
 scorers/<slug>/scorer.md                        # optional; run / stage / task quality evaluators
 benchmarks/<suite-slug>/suite.yaml              # optional; benchmark suite manifest
 benchmarks/<suite-slug>/tasks/<task-slug>.yaml  # optional; benchmark task definitions
+extensions/<name>/**                            # optional; files owned by a vendor or partner extension
 ```
 
 ### Resource Identity
@@ -216,3 +217,21 @@ Customizations address only the graph of that `extends`. If `staffing` changes a
 - Every slug in `suite.yaml`'s `tasks` list MUST have a matching `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` file, and every task file in `tasks/` MUST appear in `tasks` exactly once.
 - `configurations` defines named comparison variants overriding `model` or `harness` for specific workers (every referenced worker MUST exist in `workers/`, and configuration names MUST be unique within the suite).
 - Task `startingRepoRefs` pin repositories to exact 40-character hexadecimal commit SHAs so benchmark trials are reproducible.
+
+### 5.9 Extensions (`factory.yaml` → `extensions` and `extensions/<name>/`)
+
+An extension lets a vendor, partner, or tool author add configuration without changing the core schemas. `extensions` in `factory.yaml` maps each extension's name to its declaration. The name identifies the extension everywhere it appears:
+
+| Location | Contents |
+| --- | --- |
+| `extensions.<name>` in `factory.yaml` | Declaration: optional `version`, `required`, and `documentation`. |
+| `x-<name>` on any object whose schema accepts `x-` fields | Settings for that object. |
+| `extensions/<name>/**` | Files the extension needs, in a layout its owner defines. |
+
+- **Names:** Lowercase letters, digits, and single hyphens between them. The whole name is significant: `x-acme-audit` belongs to `acme-audit`, not to `acme`. This specification does not maintain a registry of names.
+- **Declaration:** Every directory under `extensions/` MUST have a matching entry in `extensions`. An entry does not need a directory or an `x-<name>` field. An `x-` field without an entry remains valid and is treated as an optional extension.
+- **Optional extensions:** `required` defaults to `false`. A runtime that does not support an optional extension MUST ignore its fields and files, and SHOULD report that it did so.
+- **Required extensions:** A runtime that does not support an extension with `required: true` MUST reject the Factory before any worker execution. Authors SHOULD set `required: true` when ignoring the extension would be unsafe, such as when it enforces an approval or access policy.
+- **Versions:** The extension's owner defines how `version` is interpreted. A runtime that does not support the declared version MUST treat the extension as unsupported.
+- **Validation:** Core tools MUST NOT reject a Factory because of the contents of `x-<name>` or `extensions/<name>/`. A tool that supports the extension MAY validate them.
+- **Limits:** An extension MUST NOT change the meaning of core fields or relax a requirement of this specification. Declaring one does not grant access to repositories, credentials, or integrations. Extension fields and files MUST NOT contain secret values; reference secrets by name.

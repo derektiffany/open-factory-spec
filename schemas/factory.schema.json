@@ -113,6 +113,9 @@
       },
       "description": "External integration providers attached to the Factory."
     },
+    "extensions": {
+      "$ref": "#/$defs/extensions"
+    },
     "workerDefaults": {
       "type": "object",
       "additionalProperties": false,
@@ -174,6 +177,36 @@
     }
   },
   "$defs": {
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        },
+        "properties": {
+          "version": {
+            "$ref": "common.schema.json#/$defs/nonEmptyString",
+            "description": "Version of the extension's format (quote in YAML to preserve as a string). Its meaning is defined by the extension's owner."
+          },
+          "required": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, a runtime that does not support this extension must reject the Factory. When false, it ignores the extension."
+          },
+          "documentation": {
+            "type": "string",
+            "pattern": "^https?://[^/\\s]+\\S*$",
+            "description": "URL of the extension's public documentation."
+          }
+        }
+      },
+      "description": "Vendor and partner extensions used by this Factory, keyed by extension name. Settings live in x-<name> fields and files in extensions/<name>/."
+    },
     "cloudProviders": {
       "type": "object",
       "additionalProperties": false,
